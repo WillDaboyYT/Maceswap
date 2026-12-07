@@ -1,50 +1,50 @@
 package com.willdaboy.maceswap.mixin;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Hand;
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.tags.ItemTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(MinecraftClient.class)
+@Mixin(Minecraft.class)
 public abstract class MinecraftClientMixin {
     @Unique
     private boolean maceswap$inSequence;
 
-    @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void maceswap$swapAttack(CallbackInfoReturnable<Boolean> cir) {
-        MinecraftClient client = (MinecraftClient) (Object) this;
+        Minecraft client = (Minecraft) (Object) this;
 
-        if (maceswap$inSequence || client.player == null || client.interactionManager == null) {
+        if (maceswap$inSequence || client.player == null || client.gameMode == null) {
             return;
         }
 
-        PlayerInventory inventory = client.player.getInventory();
+        Inventory inventory = client.player.getInventory();
         PlayerInventoryAccessor slotAccess = (PlayerInventoryAccessor) inventory;
-        if (slotAccess.maceswap$getSelectedSlot() != 4
-                || !client.player.getMainHandStack().isOf(Items.MACE)) {
+        int originalSlot = slotAccess.maceswap$getSelectedSlot();
+
+        // Hotbar slots are zero-indexed: axe = slot 4 (index 3), mace = slot 5 (index 4).
+        if (originalSlot != 4 || !client.player.getMainHandItem().is(Items.MACE)) {
             return;
         }
 
-        ItemStack axe = inventory.getStack(3);
-        if (!axe.isIn(ItemTags.AXES)) {
+        ItemStack axe = inventory.getItem(3);
+        if (!axe.is(ItemTags.AXES)) {
             return;
         }
 
         maceswap$inSequence = true;
         try {
-            // Hotbar slots are zero-indexed in code: slot 4 is index 3, slot 5 is index 4.
             slotAccess.maceswap$setSelectedSlot(3);
-            ((MinecraftClientInvoker) (Object) client).maceswap$invokeDoAttack();
+            ((MinecraftClientInvoker) (Object) client).maceswap$invokeStartAttack();
 
             slotAccess.maceswap$setSelectedSlot(4);
-            ((MinecraftClientInvoker) (Object) client).maceswap$invokeDoAttack();
+            ((MinecraftClientInvoker) (Object) client).maceswap$invokeStartAttack();
         } finally {
             slotAccess.maceswap$setSelectedSlot(4);
             maceswap$inSequence = false;
