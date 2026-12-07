@@ -1,14 +1,14 @@
 package com.willdaboy.maceswap.mixin;
 
-import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.world.entity.player.Inventory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(PlayerInventory.class)
+@Mixin(Inventory.class)
 public interface PlayerInventoryAccessor {
-    @Accessor("selectedSlot")
+    @Accessor("selected")
     int maceswap$getSelectedSlot();
 
-    @Accessor("selectedSlot")
+    @Accessor("selected")
     void maceswap$setSelectedSlot(int slot);
 }
