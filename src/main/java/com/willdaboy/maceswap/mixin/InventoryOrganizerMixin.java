@@ -22,7 +22,7 @@ public abstract class InventoryOrganizerMixin {
         Minecraft client = (Minecraft) (Object) this;
         if (client.player == null || client.getWindow() == null) return;
 
-        long window = client.getWindow().getWindow();
+        long window = client.getWindow().getHandle();
         boolean alt = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS
                 || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS;
         boolean q = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_Q) == GLFW.GLFW_PRESS;
